@@ -1,0 +1,9 @@
+<?php
+require_once __DIR__.'/../config/database.php';require_once __DIR__.'/../includes/functions.php';require_login();
+if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['withdraw_id'])){$q=$pdo->prepare("UPDATE join_requests SET status='Withdrawn' WHERE request_id=? AND student_id=? AND status='Pending'");$q->execute([(int)$_POST['withdraw_id'],user()['user_id']]);flash($q->rowCount()?'Request withdrawn.':'Request could not be withdrawn.');redirect('my_requests.php');}
+$q=$pdo->prepare("SELECT r.*,t.start_location,t.destination,t.trip_date,t.departure_time,u.full_name AS driver FROM join_requests r JOIN trips t ON t.trip_id=r.trip_id JOIN users u ON u.user_id=t.driver_id WHERE r.student_id=? ORDER BY r.request_id DESC");$q->execute([user()['user_id']]);$rows=$q->fetchAll();
+page_header('My requests');
+?>
+<div class="page-heading"><span class="eyebrow">YOUR REQUESTS</span><h1>My requests</h1><p class="muted">Track the status of the rides you requested.</p></div>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Driver</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody><?php foreach($rows as $r):?><tr><td><b><?=e($r['start_location'])?> → <?=e($r['destination'])?></b></td><td><?=e($r['driver'])?></td><td><?=e($r['trip_date'])?></td><td><span class="status"><?=e($r['status'])?></span></td><td><?php if($r['status']==='Pending'):?><form method="post"><input type="hidden" name="withdraw_id" value="<?=$r['request_id']?>"><button class="link-button">Withdraw</button></form><?php endif;?></td></tr><?php endforeach;?></tbody></table><?php if(!$rows):?><div class="empty-state">You haven't requested any rides yet.</div><?php endif;?></div>
+<?php page_footer(); ?>

@@ -1,0 +1,9 @@
+<?php
+require_once __DIR__.'/../config/database.php';require_once __DIR__.'/../includes/functions.php';require_login();
+$q=$pdo->prepare("SELECT * FROM trips WHERE driver_id=? ORDER BY trip_date DESC,departure_time DESC");$q->execute([user()['user_id']]);$trips=$q->fetchAll();
+if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['complete_id'])){$id=(int)$_POST['complete_id'];$q=$pdo->prepare("UPDATE trips SET status='Completed' WHERE trip_id=? AND driver_id=? AND TIMESTAMP(trip_date,departure_time)<NOW() AND status='Open'");$q->execute([$id,user()['user_id']]);flash($q->rowCount()?'Trip marked as completed.':'Trip could not be completed.');redirect('my_trips.php');}
+page_header('My trips');
+?>
+<div class="page-heading"><span class="eyebrow">YOUR JOURNEYS</span><h1>My trips</h1><p class="muted">Manage the trips you have published.</p></div>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Date & time</th><th>Seats left</th><th>Status</th><th>Actions</th></tr></thead><tbody><?php foreach($trips as $t):?><tr><td><b><?=e($t['start_location'])?> → <?=e($t['destination'])?></b></td><td><?=e($t['trip_date'])?><br><?=e(date('g:i A',strtotime($t['departure_time'])))?></td><td><?=seats_left($pdo,$t)?> / <?=$t['total_seats']?></td><td><span class="status"><?=e($t['status'])?></span></td><td class="actions"><a href="trip_details.php?id=<?=$t['trip_id']?>">Details</a><?php if($t['status']==='Open' && strtotime($t['trip_date'].' '.$t['departure_time'])<time()):?><form method="post"><input type="hidden" name="complete_id" value="<?=$t['trip_id']?>"><button class="link-button">Complete</button></form><?php endif;?></td></tr><?php endforeach;?></tbody></table><?php if(!$trips):?><div class="empty-state">You haven't published any trips yet.</div><?php endif;?></div>
+<?php page_footer(); ?>

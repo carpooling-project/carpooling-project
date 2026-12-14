@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/functions.php'; page_header($pageTitle ?? 'UniRide'); ?>
