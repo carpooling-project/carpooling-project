@@ -1,0 +1,8 @@
+<?php
+require_once __DIR__.'/../config/database.php';require_once __DIR__.'/../includes/functions.php';require_admin();
+if($_SERVER['REQUEST_METHOD']==='POST'){$q=$pdo->prepare("UPDATE trips SET status=? WHERE trip_id=?");$q->execute([$_POST['status']==='Cancelled'?'Cancelled':'Open',(int)$_POST['trip_id']]);flash('Trip status updated.');redirect('trips.php');}
+$rows=$pdo->query("SELECT t.*,u.full_name FROM trips t JOIN users u ON u.user_id=t.driver_id ORDER BY t.trip_id DESC")->fetchAll();
+page_header('Manage trips');
+?>
+<div class="page-heading"><span class="eyebrow">ADMIN / TRIPS</span><h1>Published trips</h1><p class="muted">Review and manage trips on the platform.</p></div><div class="table-wrap"><table><thead><tr><th>Driver</th><th>Route</th><th>Date</th><th>Seats left</th><th>Status</th><th>Action</th></tr></thead><tbody><?php foreach($rows as $r):?><tr><td><?=e($r['full_name'])?></td><td><?=e($r['start_location'])?> → <?=e($r['destination'])?></td><td><?=e($r['trip_date'])?></td><td><?=seats_left($pdo,$r)?> / <?=$r['total_seats']?></td><td><?=e($r['status'])?></td><td><?php if($r['status']!=='Completed'):?><form method="post"><input type="hidden" name="trip_id" value="<?=$r['trip_id']?>"><input type="hidden" name="status" value="<?=$r['status']==='Cancelled'?'Open':'Cancelled'?>"><button class="link-button"><?=$r['status']==='Cancelled'?'Reopen':'Cancel'?></button></form><?php endif;?></td></tr><?php endforeach;?></tbody></table></div>
+<?php page_footer(); ?>
