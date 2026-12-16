@@ -1,8 +1,0 @@
-<?php
-require_once __DIR__.'/../config/database.php';require_once __DIR__.'/../includes/functions.php';require_admin();
-if($_SERVER['REQUEST_METHOD']==='POST'){$id=(int)$_POST['user_id'];$status=$_POST['status']==='disabled'?'disabled':'active';$q=$pdo->prepare("UPDATE users SET account_status=? WHERE user_id=? AND role='Student'");$q->execute([$status,$id]);flash('Student account updated.');redirect('users.php');}
-$rows=$pdo->query("SELECT user_id,full_name,university_id,email,phone_number,account_status FROM users WHERE role='Student' ORDER BY user_id DESC")->fetchAll();
-page_header('Manage students');
-?>
-<div class="page-heading"><span class="eyebrow">ADMIN / USERS</span><h1>Student accounts</h1><p class="muted">Review and enable or disable student accounts.</p></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>University ID</th><th>Email</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead><tbody><?php foreach($rows as $r):?><tr><td><?=e($r['full_name'])?></td><td><?=e($r['university_id'])?></td><td><?=e($r['email'])?></td><td><?=e($r['phone_number'])?></td><td><?=e($r['account_status'])?></td><td><form method="post"><input type="hidden" name="user_id" value="<?=$r['user_id']?>"><input type="hidden" name="status" value="<?=$r['account_status']==='active'?'disabled':'active'?>"><button class="link-button"><?=$r['account_status']==='active'?'Disable':'Enable'?></button></form></td></tr><?php endforeach;?></tbody></table></div>
-<?php page_footer(); ?>
