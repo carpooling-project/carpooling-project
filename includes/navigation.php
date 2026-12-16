@@ -1,1 +1,0 @@
-<?php // Navigation is included in the shared page_header() function. ?>
